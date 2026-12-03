@@ -1,0 +1,33 @@
+# 企业项目名单（离线入库与在线检索共用，支持 mtime 热更新）
+projects:
+  - name: 华东银行智慧风控项目
+    code: PRJ-2025-001
+    aliases:
+      - 华东银行风控
+      - 华东行风控
+      - 华东风控平台
+      - HDB-RISK
+    keywords:
+      - 华东银行
+      - 上海总行风控
+
+  - name: 华南农商行智慧风控项目
+    code: PRJ-2025-002
+    aliases:
+      - 华南农商风控
+      - 华南农商行风控
+      - HNRCB-RISK
+    keywords:
+      - 华南农商行
+      - 华南农村商业银行
+      - 广州数据中心
+
+  - name: 北方能源数据中台项目
+    code: PRJ-2025-003
+    aliases:
+      - 北方能源中台
+      - 北能数据中台
+      - BFN-DATA
+    keywords:
+      - 北方能源集团
+      - 实时数仓一期

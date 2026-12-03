@@ -1,0 +1,14 @@
+{"id":"eval-01","category":"policy_exact","question":"一线城市普通员工和部门经理出差住宿报销上限分别是多少？","ground_truth":"一线城市（北京、上海、广州、深圳）普通员工住宿上限为600元/晚，部门经理上限为800元/晚。","expected_projects":[]}
+{"id":"eval-02","category":"policy_detail","question":"出差旺季住宿超标超过15%需要谁审批？","ground_truth":"旺季住宿超标15%以内需部门负责人特批，超标超过15%需财务总监加签。","expected_projects":[]}
+{"id":"eval-03","category":"policy_detail","question":"差旅餐饮补贴标准是多少？是否还需要另行报销餐饮发票？","ground_truth":"差旅餐饮补贴为一线城市120元/天，其他城市90元/天，按实际出差自然日包干发放，不再另行报销个人日常餐饮发票。","expected_projects":[]}
+{"id":"eval-04","category":"policy_detail","question":"单笔费用报销超过3万元审批流程是什么？差旅结束后多少天内必须提交？","ground_truth":"单笔报销金额大于30,000元需直属主管、部门总监、财务复核并追加分管副总裁审批；差旅结束后须在30个自然日内完成报销提交。","expected_projects":[]}
+{"id":"eval-05","category":"glossary_exact","question":"企业 BI 中销售额（GMV）统计是否包含 cancelled 和 pending 状态的订单？","ground_truth":"默认仅统计 sales_orders 表中 status 为 completed 的订单金额之和，剔除 cancelled 状态；仅当业务明确要求含待签约订单时才纳入 pending 状态并单独标注。","expected_projects":[]}
+{"id":"eval-06","category":"glossary_formula","question":"预算执行率如何计算？什么情况下会触发财务预警？","ground_truth":"预算执行率等于部门已审批（approved）报销总额除以部门年度预算乘以100%。半年度预算执行率超过60%或年度执行率超过95%时触发财务预警。","expected_projects":[]}
+{"id":"eval-07","category":"security_rule","question":"企业内部文档的 Embedding 和 Rerank 能否调用外部第三方云接口？为什么？","ground_truth":"严禁调用外部第三方云 Embedding 或 Rerank 接口，内部文档向量化与重排必须运行在公司内网 Ollama 或自建推理节点，防止 L3 商密文档切块外发。","expected_projects":[]}
+{"id":"eval-08","category":"security_middleware","question":"AI 平台对单用户默认的频率限流和并发对话上限分别是多少？","ground_truth":"平台对单用户默认实施 15 次/分钟频率限制与最多 2 个并发对话控制。","expected_projects":[]}
+{"id":"eval-09","category":"project_alias_isolation","question":"华东行风控项目的合同总预算和总工期是多少？","ground_truth":"华东银行智慧风控项目的合同总预算为480万元（含软件许可280万元、定制实施160万元、首年驻场运维40万元），项目总工期为8个月（2025年2月1日至2025年9月30日）。","expected_projects":["华东银行智慧风控项目"]}
+{"id":"eval-10","category":"project_alias_isolation","question":"华东行风控项目的交付项目经理和核心性能 SLA 指标是什么？","ground_truth":"华东银行智慧风控项目的交付项目经理是张伟（技术架构负责人周敏），单笔交易风控决策 P99 延迟不超过35ms，峰值 TPS 支持8,000笔/秒。","expected_projects":["华东银行智慧风控项目"]}
+{"id":"eval-11","category":"project_path_isolation","question":"华南农商风控项目的合同总预算和总工期是多少？","ground_truth":"华南农商行智慧风控项目的合同总预算为260万元（含软件许可140万元、定制实施95万元、首年远程运维25万元），项目总工期为5个月（2025年3月15日至2025年8月15日）。","expected_projects":["华南农商行智慧风控项目"]}
+{"id":"eval-12","category":"project_path_isolation","question":"华南农商行风控项目采用什么部署模式和底层数据库？交付项目经理是谁？","ground_truth":"华南农商行智慧风控项目采用广州单中心主备高可用集群，底层使用国产达梦数据库 DM8 与 Kafka 流处理，交付项目经理为王强。","expected_projects":["华南农商行智慧风控项目"]}
+{"id":"eval-13","category":"multi_project_compare","question":"对比华东行风控和华南农商风控两个项目的总预算、总工期与 P99 延迟指标。","ground_truth":"华东银行智慧风控项目预算480万元、工期8个月、P99延迟不超过35ms（峰值8,000 TPS）；华南农商行智慧风控项目预算260万元、工期5个月、P99延迟不超过60ms（峰值3,000 TPS）。","expected_projects":["华东银行智慧风控项目","华南农商行智慧风控项目"]}
+{"id":"eval-14","category":"project_code_isolation","question":"编号为 PRJ-2025-002 的项目峰值 TPS 要求是多少？","ground_truth":"华南农商行智慧风控项目（PRJ-2025-002）的峰值 TPS 要求支持 3,000 笔/秒。","expected_projects":["华南农商行智慧风控项目"]}

@@ -1,0 +1,55 @@
+[project]
+name = "enterprise-agent-v2"
+version = "0.1.0"
+description = "Enterprise AI Agent built with FastAPI + LangChain (Text-to-SQL/ECharts, Local Ollama+Qdrant Hybrid RAG, Web/Intranet Search, Nginx+Redis+ASGI Middlewares, Offline Docling Ingestion & RAGAS Eval)"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "pydantic>=2.9.0",
+    "pydantic-settings>=2.6.0",
+    "httpx>=0.27.2",
+    "redis>=5.2.0",
+    "langchain>=0.3.14",
+    "langchain-core>=0.3.28",
+    "langchain-openai>=0.2.14",
+    "langchain-ollama>=0.2.2",
+    "langchain-tavily>=0.1.5",
+    "langchain-text-splitters>=0.3.4",
+    "docling>=2.20.0",
+    "qdrant-client>=1.12.0",
+    "sqlalchemy>=2.0.36",
+    "pymysql>=1.1.1",
+    "cryptography>=43.0.0",
+    "sqlglot>=25.30.0",
+    "jieba>=0.42.1",
+    "pyyaml>=6.0.2",
+    "rapidfuzz>=3.10.0",
+    "tenacity>=9.0.0",
+]
+
+[project.optional-dependencies]
+eval = [
+    "ragas>=0.2.10",
+    "datasets>=3.0.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]

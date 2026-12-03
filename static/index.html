@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>企业 AI Agent 测试台</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-light: #273449;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 13px; }
+    .controls label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .controls input, .controls select {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 8px; font-size: 13px;
+    }
+    .layout { flex: 1; display: grid; grid-template-columns: 270px 1fr; min-height: 0; }
+    aside {
+      background: #131c31; border-right: 1px solid var(--border); padding: 14px; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    aside h2 { margin: 0 0 6px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .preset-btn {
+      width: 100%; text-align: left; background: var(--panel); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; margin-bottom: 8px;
+      cursor: pointer; font-size: 12.5px; line-height: 1.4; transition: border-color .15s;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+    .preset-tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-bottom: 4px; background: #0c4a6e; color: #7dd3fc; }
+    main { display: flex; flex-direction: column; min-height: 0; }
+    #messages { flex: 1; overflow-y: auto; padding: 18px 24px; display: flex; flex-direction: column; gap: 16px; }
+    .msg { max-width: 920px; border-radius: 12px; padding: 14px 16px; line-height: 1.6; border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: #1d4ed8; border-color: #2563eb; color: #fff; }
+    .msg.assistant { align-self: flex-start; width: 100%; background: var(--panel); }
+    .meta-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; }
+    .badge { padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11.5px; }
+    .badge.sql_chart { background: #1e3a8a; color: #93c5fd; }
+    .badge.knowledge_rag { background: #064e3b; color: #6ee7b7; }
+    .badge.web_search { background: #4c1d95; color: #c4b5fd; }
+    .badge.hybrid { background: #78350f; color: #fcd34d; }
+    .badge.general_chat { background: #334155; color: #cbd5e1; }
+    .badge.error { background: #7f1d1d; color: #fca5a5; }
+    .req-id { color: var(--muted); font-family: monospace; font-size: 11.5px; }
+    .answer-text { white-space: pre-wrap; font-size: 14px; }
+    .chart-box { width: 100%; height: 340px; margin-top: 12px; background: #0b1220; border-radius: 8px; padding: 8px; }
+    .metric-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .metric-card { background: var(--panel-light); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; min-width: 160px; }
+    .metric-card .label { font-size: 12px; color: var(--muted); }
+    .metric-card .val { font-size: 22px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+    details { margin-top: 10px; background: #0b1220; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+    details summary { cursor: pointer; font-size: 12.5px; color: var(--accent); font-weight: 600; }
+    pre { margin: 8px 0 0; overflow-x: auto; font-size: 12px; color: #cbd5e1; }
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+    th, td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    th { background: var(--panel-light); }
+    .citations { margin-top: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+    .cite-card { background: var(--panel-light); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; font-size: 12px; }
+    .cite-card .title { font-weight: 600; color: #f8fafc; margin-bottom: 4px; }
+    .cite-card .sub { color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+    .cite-card a { color: var(--accent); text-decoration: none; word-break: break-all; }
+    footer {
+      padding: 12px 20px; background: var(--panel); border-top: 1px solid var(--border);
+      display: flex; gap: 10px; align-items: center;
+    }
+    #promptInput {
+      flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px; font-size: 14px; outline: none;
+    }
+    #promptInput:focus { border-color: var(--accent); }
+    #sendBtn {
+      background: #0284c7; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 20px; font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    #sendBtn:disabled { opacity: .5; cursor: not-allowed; }
+    .warn-box { margin-top: 8px; padding: 8px 10px; border-radius: 6px; background: #451a03; color: #fde68a; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>⚡ 企业 AI Agent 测试台 <span style="font-size:12px;color:var(--muted);font-weight:400;">FastAPI + LangChain + Redis + Nginx</span></h1>
+    <div class="controls">
+      <label>User ID: <input id="userIdInput" value="alice" style="width:100px" title="写入 X-User-ID 请求头，用于单用户限流与审计追踪" /></label>
+      <label>Session: <input id="sessionIdInput" value="demo-session-1" style="width:120px" /></label>
+      <label>项目过滤:
+        <select id="projectSelect">
+          <option value="">自动识别（全部项目）</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="streamToggle" checked /> SSE 流式</label>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <div>
+        <h2>示例场景（点击填充）</h2>
+        <button class="preset-btn" onclick="usePreset('统计2025年各大区已完成订单的总销售额并画柱状图')">
+          <span class="preset-tag">SQL + 图表</span><br />统计 2025 年各大区已完成订单总销售额并画柱状图
+        </button>
+        <button class="preset-btn" onclick="usePreset('一线城市普通员工出差住宿报销上限是多少？逾期多久不能报销？')">
+          <span class="preset-tag">知识库 RAG</span><br />一线城市出差住宿报销上限与逾期规则
+        </button>
+        <button class="preset-btn" onclick="usePreset('华东行风控项目的合同总预算、总工期和项目经理分别是谁？')">
+          <span class="preset-tag">别名防串台</span><br />华东行风控项目预算、工期与负责人
+        </button>
+        <button class="preset-btn" onclick="usePreset('对比华东行风控和华南农商风控两个项目的总预算、工期和数据库架构')">
+          <span class="preset-tag">多项目对比</span><br />对比华东行风控与华南农商风控核心方案
+        </button>
+        <button class="preset-btn" onclick="usePreset('搜索2025年金融行业实时风控AI Agent最新趋势')">
+          <span class="preset-tag">联网搜索</span><br />搜索金融行业实时风控 AI Agent 趋势
+        </button>
+        <button class="preset-btn" onclick="usePreset('按部门统计今年已审批的费用报销总额并画图，同时说明公司预算执行率预警口径')">
+          <span class="preset-tag">Hybrid 混合</span><br />查部门报销图表 + 查预算执行率预警口径
+        </button>
+      </div>
+      <div>
+        <h2>状态检查</h2>
+        <button class="preset-btn" onclick="checkHealth()">🩺 检查 /health 依赖状态</button>
+        <pre id="healthBox" style="font-size:11px;color:var(--muted);white-space:pre-wrap;"></pre>
+      </div>
+    </aside>
+
+    <main>
+      <div id="messages"></div>
+      <footer>
+        <input id="promptInput" placeholder="输入业务问题（Enter 发送）..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button id="sendBtn" onclick="sendMessage()">发送</button>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const messagesEl = document.getElementById('messages');
+    const promptInput = document.getElementById('promptInput');
+    const sendBtn = document.getElementById('sendBtn');
+
+    async function loadProjects() {
+      try {
+        const resp = await fetch('/api/v1/projects');
+        const data = await resp.json();
+        const sel = document.getElementById('projectSelect');
+        (data.projects || []).forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.name;
+          opt.textContent = `${p.name} (${p.code || '-'})`;
+          sel.appendChild(opt);
+        });
+      } catch (e) { console.warn('Failed to load projects', e); }
+    }
+
+    async function checkHealth() {
+      const box = document.getElementById('healthBox');
+      box.textContent = '检查中...';
+      try {
+        const resp = await fetch('/health');
+        const data = await resp.json();
+        box.textContent = JSON.stringify(data.components || data, null, 2);
+      } catch (e) {
+        box.textContent = '健康检查失败: ' + e.message;
+      }
+    }
+
+    function usePreset(text) {
+      promptInput.value = text;
+      promptInput.focus();
+    }
+
+    function appendUserBubble(text) {
+      const div = document.createElement('div');
+      div.className = 'msg user';
+      div.textContent = text;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function createAssistantCard() {
+      const card = document.createElement('div');
+      card.className = 'msg assistant';
+      card.innerHTML = `
+        <div class="meta-bar">
+          <span class="badge general_chat" data-role="intent">处理中...</span>
+          <span class="req-id" data-role="reqid"></span>
+          <span class="req-id" data-role="status"></span>
+        </div>
+        <div class="answer-text" data-role="answer"></div>
+        <div data-role="warnings"></div>
+        <div data-role="sql-slot"></div>
+        <div data-role="rag-slot"></div>
+        <div data-role="web-slot"></div>
+      `;
+      messagesEl.appendChild(card);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return card;
+    }
+
+    function renderSqlResult(slot, sqlRes) {
+      if (!sqlRes) return;
+      slot.innerHTML = '';
+      if (sqlRes.echarts_option) {
+        if (sqlRes.echarts_option.type === 'metric_card') {
+          const grid = document.createElement('div');
+          grid.className = 'metric-grid';
+          (sqlRes.echarts_option.metrics || []).forEach(m => {
+            const c = document.createElement('div');
+            c.className = 'metric-card';
+            c.innerHTML = `<div class="label">${m.label}</div><div class="val">${m.value ?? '-'} <span style="font-size:13px">${m.unit || ''}</span></div>`;
+            grid.appendChild(c);
+          });
+          slot.appendChild(grid);
+        } else if (sqlRes.echarts_option.type !== 'table' && window.echarts) {
+          const chartDiv = document.createElement('div');
+          chartDiv.className = 'chart-box';
+          slot.appendChild(chartDiv);
+          const chart = echarts.init(chartDiv, 'dark');
+          chart.setOption(sqlRes.echarts_option);
+        }
+      }
+      const det = document.createElement('details');
+      let tableHtml = '';
+      if (sqlRes.rows && sqlRes.rows.length) {
+        const cols = sqlRes.columns || Object.keys(sqlRes.rows[0]);
+        const head = cols.map(c => `<th>${c}</th>`).join('');
+        const body = sqlRes.rows.slice(0, 30).map(r => `<tr>${cols.map(c => `<td>${r[c] ?? ''}</td>`).join('')}</tr>`).join('');
+        tableHtml = `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      }
+      det.innerHTML = `<summary>查看生成的 SQL 与原始数据（共 ${sqlRes.row_count || 0} 行）</summary><pre>${sqlRes.sql || ''}</pre>${tableHtml}`;
+      slot.appendChild(det);
+    }
+
+    function renderRagCitations(slot, citations, resolvedProjects) {
+      if (!citations || !citations.length) return;
+      const header = resolvedProjects && resolvedProjects.length
+        ? `<div style="margin-top:10px;font-size:12px;color:#6ee7b7;">🎯 项目范围锁定：${resolvedProjects.join('、')}</div>` : '';
+      const cards = citations.map(c => `
+        <div class="cite-card">
+          <div class="title">[K ${c.index}] ${c.file_name}</div>
+          <div class="sub">项目：${(c.project_names && c.project_names.length) ? c.project_names.join('、') : '通用'} · 路径：${c.source_file}</div>
+          <div class="sub">RRF: ${c.score}${c.rerank_score != null ? ' · Rerank: ' + c.rerank_score : ''}</div>
+          <div>${(c.snippet || '').slice(0, 140)}...</div>
+        </div>
+      `).join('');
+      slot.innerHTML = `${header}<div class="citations">${cards}</div>`;
+    }
+
+    function renderWebCitations(slot, citations, sanitizedQuery, sanitizedTerms) {
+      if (!citations || !citations.length) return;
+      const sanNote = (sanitizedTerms && sanitizedTerms.length)
+        ? `<div style="margin-top:10px;font-size:12px;color:#c4b5fd;">🔒 已自动脱敏内部词：${sanitizedTerms.join('、')} → 检索词：${sanitizedQuery}</div>` : '';
+      const cards = citations.map(c => `
+        <div class="cite-card">
+          <div class="title">[W ${c.index}] ${c.title}</div>
+          <div class="sub">${c.provider || 'web'}${c.rerank_score != null ? ' · Rerank: ' + c.rerank_score : ''}</div>
+          ${c.url ? `<div><a href="${c.url}" target="_blank" rel="noopener">${c.url}</a></div>` : ''}
+          <div style="margin-top:4px">${(c.snippet || '').slice(0, 130)}...</div>
+        </div>
+      `).join('');
+      slot.innerHTML = `${sanNote}<div class="citations">${cards}</div>`;
+    }
+
+    async function sendMessage() {
+      const text = promptInput.value.trim();
+      if (!text) return;
+      const userId = document.getElementById('userIdInput').value.trim() || 'demo_user';
+      const sessionId = document.getElementById('sessionIdInput').value.trim() || 'default';
+      const proj = document.getElementById('projectSelect').value;
+      const useStream = document.getElementById('streamToggle').checked;
+
+      appendUserBubble(text);
+      promptInput.value = '';
+      sendBtn.disabled = true;
+
+      const card = createAssistantCard();
+      const intentEl = card.querySelector('[data-role="intent"]');
+      const reqIdEl = card.querySelector('[data-role="reqid"]');
+      const statusEl = card.querySelector('[data-role="status"]');
+      const answerEl = card.querySelector('[data-role="answer"]');
+      const warningsEl = card.querySelector('[data-role="warnings"]');
+      const sqlSlot = card.querySelector('[data-role="sql-slot"]');
+      const ragSlot = card.querySelector('[data-role="rag-slot"]');
+      const webSlot = card.querySelector('[data-role="web-slot"]');
+
+      const payload = {
+        message: text,
+        session_id: sessionId,
+        user_id: userId,
+        project_filter: proj ? [proj] : null,
+      };
+      const headers = { 'Content-Type': 'application/json', 'X-User-ID': userId };
+
+      try {
+        if (!useStream) {
+          const resp = await fetch('/api/v1/agent/chat', { method: 'POST', headers, body: JSON.stringify(payload) });
+          const reqId = resp.headers.get('X-Request-ID') || '';
+          reqIdEl.textContent = reqId ? `Request-ID: ${reqId}` : '';
+          const data = await resp.json();
+          if (!resp.ok) {
+            intentEl.className = 'badge error';
+            intentEl.textContent = data.error?.code || `HTTP ${resp.status}`;
+            answerEl.textContent = data.error?.message || '请求失败';
+            return;
+          }
+          intentEl.className = `badge ${data.intent}`;
+          intentEl.textContent = data.intent;
+          answerEl.textContent = data.answer || '';
+          renderSqlResult(sqlSlot, data.sql_result);
+          renderRagCitations(ragSlot, data.citations, data.rag_result?.resolved_projects);
+          renderWebCitations(webSlot, data.web_citations, data.web_result?.sanitized_query, data.web_result?.sanitized_terms);
+          if (data.warnings && data.warnings.length) {
+            warningsEl.innerHTML = data.warnings.map(w => `<div class="warn-box">⚠️ ${w}</div>`).join('');
+          }
+        } else {
+          const resp = await fetch('/api/v1/agent/chat/stream', { method: 'POST', headers, body: JSON.stringify(payload) });
+          const reqId = resp.headers.get('X-Request-ID') || '';
+          reqIdEl.textContent = reqId ? `Request-ID: ${reqId}` : '';
+          if (!resp.ok) {
+            const errData = await resp.json().catch(() => ({}));
+            intentEl.className = 'badge error';
+            intentEl.textContent = errData.error?.code || `HTTP ${resp.status}`;
+            answerEl.textContent = errData.error?.message || '请求被拒绝或失败';
+            return;
+          }
+          const reader = resp.body.getReader();
+          const decoder = new TextDecoder('utf-8');
+          let buffer = '';
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const blocks = buffer.split('\n\n');
+            buffer = blocks.pop() || '';
+            for (const block of blocks) {
+              let ev = 'message', dataStr = '';
+              for (const line of block.split('\n')) {
+                if (line.startsWith('event:')) ev = line.slice(6).trim();
+                else if (line.startsWith('data:')) dataStr += line.slice(5).trim();
+              }
+              if (!dataStr) continue;
+              const obj = JSON.parse(dataStr);
+              if (ev === 'status') {
+                statusEl.textContent = obj.message || '';
+              } else if (ev === 'intent') {
+                intentEl.className = `badge ${obj.intent}`;
+                intentEl.textContent = obj.intent;
+              } else if (ev === 'sql_result') {
+                renderSqlResult(sqlSlot, obj);
+              } else if (ev === 'citations') {
+                renderRagCitations(ragSlot, obj.citations, obj.resolved_projects);
+              } else if (ev === 'web_results') {
+                renderWebCitations(webSlot, obj.citations, obj.sanitized_query, obj.sanitized_terms);
+              } else if (ev === 'token') {
+                answerEl.textContent += obj.delta || '';
+              } else if (ev === 'error') {
+                intentEl.className = 'badge error';
+                intentEl.textContent = obj.code || 'ERROR';
+                warningsEl.innerHTML += `<div class="warn-box">❌ ${obj.message} (Request-ID: ${obj.request_id || reqId})</div>`;
+              } else if (ev === 'done') {
+                statusEl.textContent = '已完成';
+                if (obj.warnings && obj.warnings.length) {
+                  warningsEl.innerHTML = obj.warnings.map(w => `<div class="warn-box">⚠️ ${w}</div>`).join('');
+                }
+              }
+              messagesEl.scrollTop = messagesEl.scrollHeight;
+            }
+          }
+        }
+      } catch (e) {
+        intentEl.className = 'badge error';
+        intentEl.textContent = 'NETWORK_ERROR';
+        answerEl.textContent = '网络请求异常：' + e.message;
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    loadProjects();
+  </script>
+</body>
+</html>
